@@ -19,6 +19,10 @@ use crate::data::bus_headways::{
     BUS_SCHEDULE_CITIES, BUS_SCHEDULE_FIELDS, BusSchedule, is_bus_schedule_source,
 };
 use crate::data::bus_routes::{BUS_ROUTE_CITIES, BUS_ROUTE_FIELDS, BusRoute};
+use crate::data::metro_timing::{
+    METRO_TIMING_OPERATORS, MetroFrequency, MetroOperatorTiming, MetroTimingKind, MetroTravelTimes,
+    metro_timing_source_name, parse_metro_timing_source,
+};
 use crate::data::via_static::ViaStaticSource;
 use crate::tdx::{BIKE_CITIES, TdxClient, TdxClientError, TdxFetchSettings};
 
@@ -62,6 +66,8 @@ pub enum FetchError {
     InvalidBusRoutes { city: String, detail: String },
     #[error("TDX Bus Schedule response for {city} was invalid: {detail}")]
     InvalidBusSchedules { city: String, detail: String },
+    #[error("TDX Metro timing response {source_name} was invalid: {detail}")]
+    InvalidMetroTiming { source_name: String, detail: String },
     #[error("downloaded GTFS data is not a valid ZIP archive")]
     InvalidGtfsArchive,
     #[error("fetch snapshot timestamp {0} is invalid")]
@@ -325,6 +331,46 @@ async fn populate_snapshot(
         };
         manifest.sources.insert(source_name, source);
     }
+    for (operator, slug) in METRO_TIMING_OPERATORS {
+        for kind in MetroTimingKind::ALL {
+            let source_name = metro_timing_source_name(kind, slug);
+            let url = metro_timing_url(&sources.bike_api_base_url, kind, operator)?;
+            let fetched = if policy.gtfs_only {
+                None
+            } else {
+                match fetch_metro_timing(client, policy, &mut pacer, &url, &source_name, kind).await
+                {
+                    Ok(body) => {
+                        let path = temporary.join(format!("{source_name}.json"));
+                        fs::write(&path, &body)
+                            .map_err(|error| FetchError::Io(path.clone(), error))?;
+                        Some(source_metadata("tdx-metro-timing-operator", url, &path)?)
+                    }
+                    Err(error) if is_rejected_request(&error) => {
+                        eprintln!("{source_name} not offered by TDX ({error}): skipped");
+                        continue;
+                    }
+                    Err(error @ FetchError::Tdx(_)) if is_transient_failure(&error) => {
+                        eprintln!("{source_name} fetch failed: {error}");
+                        None
+                    }
+                    Err(error) => return Err(error),
+                }
+            };
+            let source = match fetched {
+                Some(source) => source,
+                None => match reuse_previous(previous, &source_name, temporary, &mut manifest) {
+                    Ok(source) => source,
+                    Err(FetchError::MissingPreviousSource(_)) => {
+                        eprintln!("{source_name} unavailable: Metro timing skips this source");
+                        continue;
+                    }
+                    Err(error) => return Err(error),
+                },
+            };
+            manifest.sources.insert(source_name, source);
+        }
+    }
     let manifest_path = temporary.join(MANIFEST_FILE_NAME);
     let manifest_body = serde_json::to_vec_pretty(&manifest)
         .map_err(|error| FetchError::InvalidManifest(error.to_string()))?;
@@ -358,6 +404,45 @@ async fn fetch_bus_schedules(
         }
     })?;
     Ok(body)
+}
+
+async fn fetch_metro_timing(
+    client: &TdxClient,
+    policy: &FetchPolicy,
+    pacer: &mut RequestPacer,
+    url: &str,
+    source_name: &str,
+    kind: MetroTimingKind,
+) -> Result<bytes::Bytes, FetchError> {
+    let body = with_retries(policy, pacer, || {
+        client.fetch_bytes(url, &[("$format", "JSON")])
+    })
+    .await?;
+    let parsed = match kind {
+        MetroTimingKind::TravelTime => {
+            serde_json::from_slice::<Vec<MetroTravelTimes>>(&body).map(|_| ())
+        }
+        MetroTimingKind::Frequency => {
+            serde_json::from_slice::<Vec<MetroFrequency>>(&body).map(|_| ())
+        }
+    };
+    parsed.map_err(|error| FetchError::InvalidMetroTiming {
+        source_name: source_name.to_owned(),
+        detail: error.to_string(),
+    })?;
+    Ok(body)
+}
+
+fn is_rejected_request(error: &FetchError) -> bool {
+    matches!(
+        error,
+        FetchError::Tdx(TdxClientError::ApiRequest(source))
+            if source.status().is_some_and(|status| {
+                status.is_client_error()
+                    && status != reqwest::StatusCode::TOO_MANY_REQUESTS
+                    && status != reqwest::StatusCode::REQUEST_TIMEOUT
+            })
+    )
 }
 
 async fn fetch_bus_routes(
@@ -557,6 +642,9 @@ fn write_station_source(
 }
 
 pub fn source_file_name(source_name: &str) -> Option<String> {
+    if parse_metro_timing_source(source_name).is_some() {
+        return Some(format!("{source_name}.json"));
+    }
     if source_name == GTFS_SOURCE_NAME {
         return Some(GTFS_FILE_NAME.to_owned());
     }
@@ -588,6 +676,7 @@ pub(crate) struct SnapshotInputs {
     pub(crate) bike_station_catalogs: Vec<(String, String)>,
     pub(crate) bus_routes: Vec<BusRoute>,
     pub(crate) bus_schedules: Vec<BusSchedule>,
+    pub(crate) metro_timing: Vec<MetroOperatorTiming>,
 }
 
 pub(crate) fn read_snapshot(input: &Path) -> Result<SnapshotInputs, DataError> {
@@ -610,6 +699,9 @@ pub(crate) fn read_snapshot(input: &Path) -> Result<SnapshotInputs, DataError> {
             && !BUS_SCHEDULE_CITIES
                 .iter()
                 .any(|(_, slug)| filename == format!("bus-schedule-{slug}.json"))
+            && !filename
+                .strip_suffix(".json")
+                .is_some_and(|name| parse_metro_timing_source(name).is_some())
         {
             return Err(DataError::InvalidFetchSnapshot(format!(
                 "untracked source file {filename}"
@@ -672,6 +764,7 @@ pub(crate) fn read_snapshot(input: &Path) -> Result<SnapshotInputs, DataError> {
     let mut bike_station_catalogs = Vec::new();
     let mut bus_routes = Vec::new();
     let mut bus_schedules = Vec::new();
+    let mut metro_timing = BTreeMap::<&'static str, MetroOperatorTiming>::new();
     for (source_name, source) in &manifest.sources {
         if source.source_id.trim().is_empty() || !source.has_valid_sha256() {
             return Err(DataError::InvalidFetchSnapshot(format!(
@@ -716,6 +809,27 @@ pub(crate) fn read_snapshot(input: &Path) -> Result<SnapshotInputs, DataError> {
                 |error| DataError::InvalidFetchSnapshot(format!("{source_name}: {error}")),
             )?);
         }
+        if let Some((kind, operator)) = parse_metro_timing_source(source_name) {
+            let body = fs::read(&source_path)
+                .map_err(|error| DataError::Io(source_path.clone(), error))?;
+            let invalid = |error: serde_json::Error| {
+                DataError::InvalidFetchSnapshot(format!("{source_name}: {error}"))
+            };
+            let timing = metro_timing
+                .entry(operator)
+                .or_insert_with(|| MetroOperatorTiming {
+                    operator: operator.to_owned(),
+                    ..MetroOperatorTiming::default()
+                });
+            match kind {
+                MetroTimingKind::TravelTime => {
+                    timing.travel_times = serde_json::from_slice(&body).map_err(invalid)?;
+                }
+                MetroTimingKind::Frequency => {
+                    timing.frequencies = serde_json::from_slice(&body).map_err(invalid)?;
+                }
+            }
+        }
     }
 
     Ok(SnapshotInputs {
@@ -724,6 +838,7 @@ pub(crate) fn read_snapshot(input: &Path) -> Result<SnapshotInputs, DataError> {
         bike_station_catalogs,
         bus_routes,
         bus_schedules,
+        metro_timing: metro_timing.into_values().collect(),
     })
 }
 
@@ -743,6 +858,20 @@ fn bus_route_url(base_url: &str, city: &str) -> Result<String, FetchError> {
         .map(|url| url.to_string())
         .map_err(|error| FetchError::InvalidBusRoutes {
             city: city.to_owned(),
+            detail: error.to_string(),
+        })
+}
+
+fn metro_timing_url(
+    base_url: &str,
+    kind: MetroTimingKind,
+    operator: &str,
+) -> Result<String, FetchError> {
+    url::Url::parse(base_url)
+        .and_then(|base| base.join(&format!("v2/Rail/Metro/{}/{operator}", kind.endpoint())))
+        .map(|url| url.to_string())
+        .map_err(|error| FetchError::InvalidMetroTiming {
+            source_name: metro_timing_source_name(kind, operator),
             detail: error.to_string(),
         })
 }
@@ -1018,6 +1147,26 @@ mod tests {
                 .body(Body::from(body))
                 .unwrap();
         }
+        if path.starts_with("/basic/v2/Rail/Metro/") {
+            if path.contains("/NTDLRT?") {
+                return Response::builder()
+                    .status(StatusCode::BAD_REQUEST)
+                    .body(Body::from(
+                        r#"{"Message":"RailSystem: 'NTDLRT' is not accepted"}"#,
+                    ))
+                    .unwrap();
+            }
+            let body = if path.starts_with("/basic/v2/Rail/Metro/S2STravelTime/TRTC?") {
+                r#"[{"RouteID":"BR-1","TravelTimes":[]}]"#
+            } else {
+                "[]"
+            };
+            return Response::builder()
+                .status(StatusCode::OK)
+                .header("content-type", "application/json")
+                .body(Body::from(body))
+                .unwrap();
+        }
         if path.starts_with("/basic/v2/Bike/Station/City/") {
             let body = match (path.contains("NewTaipei"), skip) {
                 (false, _) if !path.starts_with("/basic/v2/Bike/Station/City/Taipei?") => "[]",
@@ -1176,9 +1325,39 @@ mod tests {
                 .iter()
                 .map(|(_, slug)| format!("bus-schedule-{slug}.json")),
         );
+        expected_filenames.extend(
+            ["trtc", "ntmc", "tmrt"]
+                .into_iter()
+                .flat_map(|slug| {
+                    MetroTimingKind::ALL
+                        .map(|kind| format!("{}.json", metro_timing_source_name(kind, slug)))
+                })
+                .collect::<Vec<_>>(),
+        );
         expected_filenames.extend(["gtfs.zip".to_owned(), "manifest.json".to_owned()]);
         expected_filenames.sort();
         assert_eq!(filenames, expected_filenames);
+        assert_eq!(
+            fs::read(snapshot.path.join("metro-travel-time-trtc.json")).unwrap(),
+            br#"[{"RouteID":"BR-1","TravelTimes":[]}]"#
+        );
+        assert_eq!(
+            snapshot.manifest.sources["metro-frequency-tmrt"]
+                .source_url
+                .as_deref(),
+            Some(format!("{}v2/Rail/Metro/Frequency/TMRT", sources.bike_api_base_url).as_str())
+        );
+        assert!(
+            !snapshot
+                .manifest
+                .sources
+                .contains_key("metro-frequency-ntdlrt")
+        );
+        assert_eq!(
+            state.request_count("/basic/v2/Rail/Metro/S2STravelTime/NTDLRT"),
+            1
+        );
+        assert_eq!(state.request_count("/basic/v2/Rail/Metro/"), 8);
         assert_eq!(
             fs::read(snapshot.path.join("bus-routes-new-taipei.json")).unwrap(),
             br#"[{"RouteUID":"NWT16517","SubRoutes":[{"SubRouteUID":"NWT157552"}]}]"#
@@ -1244,6 +1423,9 @@ mod tests {
                     .iter()
                     .map(|(_, slug)| format!("bus-schedule-{slug}")),
             )
+            .chain(["trtc", "ntmc", "tmrt"].into_iter().flat_map(|slug| {
+                MetroTimingKind::ALL.map(|kind| metro_timing_source_name(kind, slug))
+            }))
             .collect::<Vec<_>>();
         expected_sources.push("gtfs".to_owned());
         expected_sources.sort();

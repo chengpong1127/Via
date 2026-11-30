@@ -366,6 +366,17 @@ fn inspect_pattern(args: QueryArgs) -> Result<(), Box<dyn Error>> {
                 .filter(|frequency| frequency.pattern_id == pattern.id)
                 .count()
         );
+        println!(
+            "  {}",
+            report::segment_source_summary(&pattern.static_profile)
+        );
+        for frequency in data
+            .frequencies
+            .iter()
+            .filter(|frequency| frequency.pattern_id == pattern.id)
+        {
+            println!("  {}", report::frequency_line(frequency));
+        }
     }
     Ok(())
 }

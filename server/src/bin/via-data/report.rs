@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 
-use via_server::data::{BuildDiagnostics, GtfsModeCoverage, ViaStatic};
+use via_server::data::{
+    BuildDiagnostics, GtfsModeCoverage, ViaStatic, metro_timing::MetroTimingDiagnostics,
+};
+use via_server::domain::transit::network::{SegmentProfile, SegmentTimeSource, TransitFrequency};
 
 pub(crate) fn print_static_counts(prefix: &str, via_static: &ViaStatic) {
     println!("{prefix} ViaStatic");
@@ -58,6 +61,9 @@ pub(crate) fn print_build_diagnostics(diagnostics: &BuildDiagnostics) {
         "bus bindings with headway estimates: {}",
         diagnostics.bus_estimate_headways
     );
+    for line in metro_timing_lines(&diagnostics.metro_timing) {
+        println!("{line}");
+    }
     println!("GTFS stops loaded: {}", gtfs.stops_loaded);
     println!("GTFS trips loaded: {}", gtfs.trips_loaded);
     println!(
@@ -92,6 +98,60 @@ pub(crate) fn print_build_diagnostics(diagnostics: &BuildDiagnostics) {
         "Via Pattern IDs without current TDX realtime mapping: {}",
         gtfs.gtfs_pattern_ids_without_tdx_mapping
     );
+}
+
+pub(crate) fn segment_source_summary(profile: &SegmentProfile) -> String {
+    let count = |source| {
+        profile
+            .segments
+            .iter()
+            .filter(|segment| segment.source == source)
+            .count()
+    };
+    format!(
+        "segment times: schedule={} derived={} estimated={}",
+        count(SegmentTimeSource::Schedule),
+        count(SegmentTimeSource::Derived),
+        count(SegmentTimeSource::Estimated)
+    )
+}
+
+pub(crate) fn frequency_line(frequency: &TransitFrequency) -> String {
+    let clock = |seconds: u32| format!("{:02}:{:02}", seconds / 3600, seconds % 3600 / 60);
+    format!(
+        "frequency {} {}-{} every {:.1} min exact_times={}",
+        frequency.calendar_id.as_str(),
+        clock(frequency.start_seconds),
+        clock(frequency.end_seconds),
+        f64::from(frequency.headway_seconds) / 60.0,
+        frequency.exact_times
+    )
+}
+
+fn metro_timing_lines(metro: &MetroTimingDiagnostics) -> Vec<String> {
+    let mut lines = vec![format!(
+        "Metro timing: TDX requests answered={} lines_filled={}",
+        metro.sources,
+        metro.filled_by_line.len()
+    )];
+    for (line, fill) in &metro.filled_by_line {
+        lines.push(format!(
+            "Metro timing filled: {line} patterns={} windows: {}",
+            fill.patterns,
+            fill.windows.iter().cloned().collect::<Vec<_>>().join("; ")
+        ));
+    }
+    lines.extend(warning_line(
+        "Metro patterns left without frequency (ambiguous branch headways)",
+        metro.ambiguous_patterns.len(),
+        &metro.ambiguous_patterns.iter().cloned().collect::<Vec<_>>(),
+    ));
+    lines.extend(warning_line(
+        "Metro patterns with no GTFS timing and no TDX timing",
+        metro.without_timing.len(),
+        &metro.without_timing.iter().cloned().collect::<Vec<_>>(),
+    ));
+    lines
 }
 
 pub(crate) fn print_mode_coverage(coverage_by_mode: &BTreeMap<String, GtfsModeCoverage>) {
@@ -160,10 +220,39 @@ fn warning_line(label: &str, count: usize, examples: &[String]) -> Option<String
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
     use super::mode_coverage_lines;
-    use via_server::data::GtfsModeCoverage;
+    use via_server::data::{
+        GtfsModeCoverage,
+        metro_timing::{MetroLineFill, MetroTimingDiagnostics},
+    };
+
+    #[test]
+    fn metro_timing_lines_list_filled_lines_and_unresolved_patterns() {
+        let metro = MetroTimingDiagnostics {
+            sources: 6,
+            filled_by_line: BTreeMap::from([(
+                "metro:BR".to_owned(),
+                MetroLineFill {
+                    patterns: 2,
+                    windows: BTreeSet::from(["Mon/Tue 06:00-07:00 every 7.0 min".to_owned()]),
+                },
+            )]),
+            ambiguous_patterns: BTreeSet::from(["pattern:circular".to_owned()]),
+            without_timing: BTreeSet::from(["pattern:lrt".to_owned()]),
+        };
+
+        assert_eq!(
+            super::metro_timing_lines(&metro),
+            vec![
+                "Metro timing: TDX requests answered=6 lines_filled=1",
+                "Metro timing filled: metro:BR patterns=2 windows: Mon/Tue 06:00-07:00 every 7.0 min",
+                "WARNING: Metro patterns left without frequency (ambiguous branch headways): 1; examples: pattern:circular",
+                "WARNING: Metro patterns with no GTFS timing and no TDX timing: 1; examples: pattern:lrt",
+            ]
+        );
+    }
 
     #[test]
     fn inspect_stats_mode_coverage_reports_counts_and_examples() {
