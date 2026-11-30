@@ -37,7 +37,8 @@ and identity; reconstruction consumes it directly. Do not add a RouteGraph to
 the canonical path. Static transfer shortcut lookups are directional; Bus realtime
 is fetched by unique stop and scope and filtered locally.
 
-GTFS is the only static transit source. TDX Bus Route snapshots supply the
+GTFS is the base static transit source; other TDX data may be fetched at the
+static-fetch phase (`via-data build`). TDX Bus Route snapshots supply the
 parent RouteUID of each Bus sub-route for realtime matching, and TDX Bus Schedule
 snapshots supply headways only for the estimates below. Do not fabricate
 scheduled Bus trips from sparse stop times. Derived segment costs are not timetable data;
