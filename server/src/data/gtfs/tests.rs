@@ -880,3 +880,100 @@ async fn scales_derived_bus_segments_and_leaves_scheduled_timing_alone() {
     std::fs::remove_file(input).unwrap();
     std::fs::remove_dir_all(snapshot).unwrap();
 }
+
+fn write_wenhu_fixture(path: &Path) {
+    write_tables(
+        path,
+        vec![
+            (
+                "stops.txt",
+                "stop_id,stop_name,stop_lat,stop_lon,location_type\nTRTC_BR24,Nangang Exhibition Center,25.0551,121.6177,0\nTRTC_BR23,Nangang Software Park,25.0599,121.6071,0\nTRTC_BR22,Donghu,25.0670,121.5942,0\n".to_owned(),
+            ),
+            (
+                "routes.txt",
+                "route_id,agency_id,route_short_name,route_long_name,route_type\nTRTC_BR_BR-1_0,TRTC,BR,Wenhu line,1\n".to_owned(),
+            ),
+            (
+                "trips.txt",
+                "route_id,service_id,trip_id,direction_id,trip_headsign\nTRTC_BR_BR-1_0,ghost,wenhu-no-service,1,Zoo\n".to_owned(),
+            ),
+            (
+                "stop_times.txt",
+                "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nwenhu-no-service,09:00:00,09:00:00,TRTC_BR24,1\nwenhu-no-service,09:02:00,09:02:00,TRTC_BR23,2\nwenhu-no-service,09:04:00,09:04:00,TRTC_BR22,3\n".to_owned(),
+            ),
+        ],
+    );
+}
+
+#[tokio::test]
+async fn build_fills_metro_patterns_without_gtfs_timing_from_tdx_metro_sources() {
+    let input = temporary_path("metro-input.zip");
+    let snapshot = temporary_path("metro-fetch");
+    let output = temporary_path("metro-output");
+    write_wenhu_fixture(&input);
+    write_fetch_snapshot(&input, &snapshot);
+    std::fs::write(
+        snapshot.join("metro-travel-time-trtc.json"),
+        include_str!("../../../fixtures/tdx/raw/metro/travel-time-trtc.json"),
+    )
+    .unwrap();
+    std::fs::write(
+        snapshot.join("metro-frequency-trtc.json"),
+        include_str!("../../../fixtures/tdx/raw/metro/frequency-trtc.json"),
+    )
+    .unwrap();
+    add_fetch_source(
+        &snapshot,
+        "metro-travel-time-trtc",
+        "tdx-metro-timing-operator",
+    );
+    add_fetch_source(
+        &snapshot,
+        "metro-frequency-trtc",
+        "tdx-metro-timing-operator",
+    );
+
+    let built = build_from_fetch_snapshot(
+        &snapshot,
+        &output,
+        &FakeStreetRouter::builder().build(),
+        crate::config::ViaConfig::default()
+            .preprocessing
+            .bike_access,
+        crate::config::ViaConfig::default().preprocessing.transfers,
+        crate::config::ViaConfig::default()
+            .preprocessing
+            .same_stop_transfer_seconds,
+        100,
+    )
+    .await
+    .unwrap();
+
+    let network = &built.via_static.transit;
+    let wenhu = network
+        .patterns
+        .iter()
+        .find(|pattern| pattern.route_id.as_str() == "metro:BR")
+        .unwrap();
+    assert!(
+        wenhu
+            .static_profile
+            .segments
+            .iter()
+            .all(|segment| segment.source == SegmentTimeSource::Schedule)
+    );
+    assert_eq!(wenhu.static_profile.segments[0].seconds, 78);
+    assert_eq!(network.frequencies.len(), 8);
+    assert!(
+        network
+            .frequencies
+            .iter()
+            .all(|frequency| frequency.exact_times)
+    );
+    let fill = &built.diagnostics.metro_timing.filled_by_line["metro:BR"];
+    assert_eq!(fill.patterns, 1);
+    assert_eq!(built.diagnostics.metro_timing.sources, 2);
+    std::fs::remove_file(input).unwrap();
+    std::fs::remove_dir_all(snapshot).unwrap();
+    std::fs::remove_dir_all(output).unwrap();
+}

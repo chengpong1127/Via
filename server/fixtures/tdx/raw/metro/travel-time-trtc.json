@@ -1,0 +1,803 @@
+[
+ {
+  "LineNo": "BR",
+  "LineID": "BR",
+  "RouteID": "BR-1",
+  "TrainType": 1,
+  "TravelTimes": [
+   {
+    "Sequence": 1,
+    "FromStationID": "BR24",
+    "FromStationName": {
+     "Zh_tw": "南港展覽館",
+     "En": "Taipei Nangang Exhibition Center",
+     "Ja": "南港展覧館",
+     "Ko": "난강 전람관"
+    },
+    "ToStationID": "BR23",
+    "ToStationName": {
+     "Zh_tw": "南港軟體園區",
+     "En": "Nangang Software Park",
+     "Ja": "南港ソフトウェアパーク",
+     "Ko": "난강 소프트웨어 단지"
+    },
+    "RunTime": 78,
+    "StopTime": 0
+   },
+   {
+    "Sequence": 2,
+    "FromStationID": "BR23",
+    "FromStationName": {
+     "Zh_tw": "南港軟體園區",
+     "En": "Nangang Software Park",
+     "Ja": "南港ソフトウェアパーク",
+     "Ko": "난강 소프트웨어 단지"
+    },
+    "ToStationID": "BR22",
+    "ToStationName": {
+     "Zh_tw": "東湖",
+     "En": "Donghu",
+     "Ja": "東湖",
+     "Ko": "둥후"
+    },
+    "RunTime": 85,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 3,
+    "FromStationID": "BR22",
+    "FromStationName": {
+     "Zh_tw": "東湖",
+     "En": "Donghu",
+     "Ja": "東湖",
+     "Ko": "둥후"
+    },
+    "ToStationID": "BR21",
+    "ToStationName": {
+     "Zh_tw": "葫洲",
+     "En": "Huzhou",
+     "Ja": "葫洲",
+     "Ko": "후저우"
+    },
+    "RunTime": 78,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 4,
+    "FromStationID": "BR21",
+    "FromStationName": {
+     "Zh_tw": "葫洲",
+     "En": "Huzhou",
+     "Ja": "葫洲",
+     "Ko": "후저우"
+    },
+    "ToStationID": "BR20",
+    "ToStationName": {
+     "Zh_tw": "大湖公園",
+     "En": "Dahu Park",
+     "Ja": "大湖公園",
+     "Ko": "다후 공원"
+    },
+    "RunTime": 121,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 5,
+    "FromStationID": "BR20",
+    "FromStationName": {
+     "Zh_tw": "大湖公園",
+     "En": "Dahu Park",
+     "Ja": "大湖公園",
+     "Ko": "다후 공원"
+    },
+    "ToStationID": "BR19",
+    "ToStationName": {
+     "Zh_tw": "內湖",
+     "En": "Neihu",
+     "Ja": "内湖",
+     "Ko": "네이후"
+    },
+    "RunTime": 71,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 6,
+    "FromStationID": "BR19",
+    "FromStationName": {
+     "Zh_tw": "內湖",
+     "En": "Neihu",
+     "Ja": "内湖",
+     "Ko": "네이후"
+    },
+    "ToStationID": "BR18",
+    "ToStationName": {
+     "Zh_tw": "文德",
+     "En": "Wende",
+     "Ja": "文徳",
+     "Ko": "원더"
+    },
+    "RunTime": 78,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 7,
+    "FromStationID": "BR18",
+    "FromStationName": {
+     "Zh_tw": "文德",
+     "En": "Wende",
+     "Ja": "文徳",
+     "Ko": "원더"
+    },
+    "ToStationID": "BR17",
+    "ToStationName": {
+     "Zh_tw": "港墘",
+     "En": "Gangqian",
+     "Ja": "港墘",
+     "Ko": "강첸"
+    },
+    "RunTime": 72,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 8,
+    "FromStationID": "BR17",
+    "FromStationName": {
+     "Zh_tw": "港墘",
+     "En": "Gangqian",
+     "Ja": "港墘",
+     "Ko": "강첸"
+    },
+    "ToStationID": "BR16",
+    "ToStationName": {
+     "Zh_tw": "西湖",
+     "En": "Xihu",
+     "Ja": "西湖",
+     "Ko": "시후"
+    },
+    "RunTime": 65,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 9,
+    "FromStationID": "BR16",
+    "FromStationName": {
+     "Zh_tw": "西湖",
+     "En": "Xihu",
+     "Ja": "西湖",
+     "Ko": "시후"
+    },
+    "ToStationID": "BR15",
+    "ToStationName": {
+     "Zh_tw": "劍南路",
+     "En": "Jiannan Rd.",
+     "Ja": "剣南路",
+     "Ko": "젠난루"
+    },
+    "RunTime": 110,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 10,
+    "FromStationID": "BR15",
+    "FromStationName": {
+     "Zh_tw": "劍南路",
+     "En": "Jiannan Rd.",
+     "Ja": "剣南路",
+     "Ko": "젠난루"
+    },
+    "ToStationID": "BR14",
+    "ToStationName": {
+     "Zh_tw": "大直",
+     "En": "Dazhi",
+     "Ja": "大直",
+     "Ko": "다즈"
+    },
+    "RunTime": 103,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 11,
+    "FromStationID": "BR14",
+    "FromStationName": {
+     "Zh_tw": "大直",
+     "En": "Dazhi",
+     "Ja": "大直",
+     "Ko": "다즈"
+    },
+    "ToStationID": "BR13",
+    "ToStationName": {
+     "Zh_tw": "松山機場",
+     "En": "Songshan Airport",
+     "Ja": "松山空港",
+     "Ko": "송산공항"
+    },
+    "RunTime": 172,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 12,
+    "FromStationID": "BR13",
+    "FromStationName": {
+     "Zh_tw": "松山機場",
+     "En": "Songshan Airport",
+     "Ja": "松山空港",
+     "Ko": "송산공항"
+    },
+    "ToStationID": "BR12",
+    "ToStationName": {
+     "Zh_tw": "中山國中",
+     "En": "Zhongshan Junior High School",
+     "Ja": "中山中学校",
+     "Ko": "중산 중학교"
+    },
+    "RunTime": 142,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 13,
+    "FromStationID": "BR12",
+    "FromStationName": {
+     "Zh_tw": "中山國中",
+     "En": "Zhongshan Junior High School",
+     "Ja": "中山中学校",
+     "Ko": "중산 중학교"
+    },
+    "ToStationID": "BR11",
+    "ToStationName": {
+     "Zh_tw": "南京復興",
+     "En": "Nanjing Fuxing",
+     "Ja": "南京復興",
+     "Ko": "난징 푸싱"
+    },
+    "RunTime": 66,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 14,
+    "FromStationID": "BR11",
+    "FromStationName": {
+     "Zh_tw": "南京復興",
+     "En": "Nanjing Fuxing",
+     "Ja": "南京復興",
+     "Ko": "난징 푸싱"
+    },
+    "ToStationID": "BR10",
+    "ToStationName": {
+     "Zh_tw": "忠孝復興",
+     "En": "Zhongxiao Fuxing",
+     "Ja": "忠孝復興",
+     "Ko": "중샤오 푸싱"
+    },
+    "RunTime": 86,
+    "StopTime": 30
+   },
+   {
+    "Sequence": 15,
+    "FromStationID": "BR10",
+    "FromStationName": {
+     "Zh_tw": "忠孝復興",
+     "En": "Zhongxiao Fuxing",
+     "Ja": "忠孝復興",
+     "Ko": "중샤오 푸싱"
+    },
+    "ToStationID": "BR09",
+    "ToStationName": {
+     "Zh_tw": "大安",
+     "En": "Daan",
+     "Ja": "大安",
+     "Ko": "다안"
+    },
+    "RunTime": 67,
+    "StopTime": 45
+   },
+   {
+    "Sequence": 16,
+    "FromStationID": "BR09",
+    "FromStationName": {
+     "Zh_tw": "大安",
+     "En": "Daan",
+     "Ja": "大安",
+     "Ko": "다안"
+    },
+    "ToStationID": "BR08",
+    "ToStationName": {
+     "Zh_tw": "科技大樓",
+     "En": "Technology Building",
+     "Ja": "テクノロジービル",
+     "Ko": "테크놀로지 빌딩"
+    },
+    "RunTime": 69,
+    "StopTime": 30
+   },
+   {
+    "Sequence": 17,
+    "FromStationID": "BR08",
+    "FromStationName": {
+     "Zh_tw": "科技大樓",
+     "En": "Technology Building",
+     "Ja": "テクノロジービル",
+     "Ko": "테크놀로지 빌딩"
+    },
+    "ToStationID": "BR07",
+    "ToStationName": {
+     "Zh_tw": "六張犁",
+     "En": "Liuzhangli",
+     "Ja": "六張犁",
+     "Ko": "류장리"
+    },
+    "RunTime": 122,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 18,
+    "FromStationID": "BR07",
+    "FromStationName": {
+     "Zh_tw": "六張犁",
+     "En": "Liuzhangli",
+     "Ja": "六張犁",
+     "Ko": "류장리"
+    },
+    "ToStationID": "BR06",
+    "ToStationName": {
+     "Zh_tw": "麟光",
+     "En": "Linguang",
+     "Ja": "麟光",
+     "Ko": "린광"
+    },
+    "RunTime": 72,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 19,
+    "FromStationID": "BR06",
+    "FromStationName": {
+     "Zh_tw": "麟光",
+     "En": "Linguang",
+     "Ja": "麟光",
+     "Ko": "린광"
+    },
+    "ToStationID": "BR05",
+    "ToStationName": {
+     "Zh_tw": "辛亥",
+     "En": "Xinhai",
+     "Ja": "辛亥",
+     "Ko": "신하이"
+    },
+    "RunTime": 124,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 20,
+    "FromStationID": "BR05",
+    "FromStationName": {
+     "Zh_tw": "辛亥",
+     "En": "Xinhai",
+     "Ja": "辛亥",
+     "Ko": "신하이"
+    },
+    "ToStationID": "BR04",
+    "ToStationName": {
+     "Zh_tw": "萬芳醫院",
+     "En": "Wanfang Hospital",
+     "Ja": "万芳病院",
+     "Ko": "완팡 병원"
+    },
+    "RunTime": 106,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 21,
+    "FromStationID": "BR04",
+    "FromStationName": {
+     "Zh_tw": "萬芳醫院",
+     "En": "Wanfang Hospital",
+     "Ja": "万芳病院",
+     "Ko": "완팡 병원"
+    },
+    "ToStationID": "BR03",
+    "ToStationName": {
+     "Zh_tw": "萬芳社區",
+     "En": "Wanfang Community",
+     "Ja": "万芳コミュニティ",
+     "Ko": "완팡 단지"
+    },
+    "RunTime": 99,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 22,
+    "FromStationID": "BR03",
+    "FromStationName": {
+     "Zh_tw": "萬芳社區",
+     "En": "Wanfang Community",
+     "Ja": "万芳コミュニティ",
+     "Ko": "완팡 단지"
+    },
+    "ToStationID": "BR02",
+    "ToStationName": {
+     "Zh_tw": "木柵",
+     "En": "Muzha",
+     "Ja": "木柵",
+     "Ko": "무자"
+    },
+    "RunTime": 47,
+    "StopTime": 25
+   },
+   {
+    "Sequence": 23,
+    "FromStationID": "BR02",
+    "FromStationName": {
+     "Zh_tw": "木柵",
+     "En": "Muzha",
+     "Ja": "木柵",
+     "Ko": "무자"
+    },
+    "ToStationID": "BR01",
+    "ToStationName": {
+     "Zh_tw": "動物園",
+     "En": "Taipei Zoo",
+     "Ja": "動物園",
+     "Ko": "동물원"
+    },
+    "RunTime": 67,
+    "StopTime": 25
+   }
+  ],
+  "SrcUpdateTime": "2020-01-31T14:00:00+08:00",
+  "UpdateTime": "2020-05-20T12:00:00+08:00",
+  "VersionID": 2
+ },
+ {
+  "LineNo": "G",
+  "LineID": "G",
+  "RouteID": "G-1",
+  "TrainType": 1,
+  "TravelTimes": [
+   {
+    "Sequence": 1,
+    "FromStationID": "G19",
+    "FromStationName": {
+     "Zh_tw": "松山",
+     "En": "Songshan",
+     "Ja": "松山",
+     "Ko": "송산"
+    },
+    "ToStationID": "G18",
+    "ToStationName": {
+     "Zh_tw": "南京三民",
+     "En": "Nanjing Sanmin",
+     "Ja": "南京三民",
+     "Ko": "난징 싼민"
+    },
+    "RunTime": 138,
+    "StopTime": 0
+   },
+   {
+    "Sequence": 2,
+    "FromStationID": "G18",
+    "FromStationName": {
+     "Zh_tw": "南京三民",
+     "En": "Nanjing Sanmin",
+     "Ja": "南京三民",
+     "Ko": "난징 싼민"
+    },
+    "ToStationID": "G17",
+    "ToStationName": {
+     "Zh_tw": "台北小巨蛋",
+     "En": "Taipei Arena",
+     "Ja": "台北アリーナ",
+     "Ko": "타이베이 아레나"
+    },
+    "RunTime": 102,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 3,
+    "FromStationID": "G17",
+    "FromStationName": {
+     "Zh_tw": "台北小巨蛋",
+     "En": "Taipei Arena",
+     "Ja": "台北アリーナ",
+     "Ko": "타이베이 아레나"
+    },
+    "ToStationID": "G16",
+    "ToStationName": {
+     "Zh_tw": "南京復興",
+     "En": "Nanjing Fuxing",
+     "Ja": "南京復興",
+     "Ko": "난징 푸싱"
+    },
+    "RunTime": 84,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 4,
+    "FromStationID": "G16",
+    "FromStationName": {
+     "Zh_tw": "南京復興",
+     "En": "Nanjing Fuxing",
+     "Ja": "南京復興",
+     "Ko": "난징 푸싱"
+    },
+    "ToStationID": "G15",
+    "ToStationName": {
+     "Zh_tw": "松江南京",
+     "En": "Songjiang Nanjing",
+     "Ja": "松江南京",
+     "Ko": "송장 난징"
+    },
+    "RunTime": 92,
+    "StopTime": 33
+   },
+   {
+    "Sequence": 5,
+    "FromStationID": "G15",
+    "FromStationName": {
+     "Zh_tw": "松江南京",
+     "En": "Songjiang Nanjing",
+     "Ja": "松江南京",
+     "Ko": "송장 난징"
+    },
+    "ToStationID": "G14",
+    "ToStationName": {
+     "Zh_tw": "中山",
+     "En": "Zhongshan",
+     "Ja": "中山",
+     "Ko": "중산"
+    },
+    "RunTime": 106,
+    "StopTime": 35
+   },
+   {
+    "Sequence": 6,
+    "FromStationID": "G14",
+    "FromStationName": {
+     "Zh_tw": "中山",
+     "En": "Zhongshan",
+     "Ja": "中山",
+     "Ko": "중산"
+    },
+    "ToStationID": "G13",
+    "ToStationName": {
+     "Zh_tw": "北門",
+     "En": "Beimen",
+     "Ja": "北門",
+     "Ko": "베이먼"
+    },
+    "RunTime": 116,
+    "StopTime": 35
+   },
+   {
+    "Sequence": 7,
+    "FromStationID": "G13",
+    "FromStationName": {
+     "Zh_tw": "北門",
+     "En": "Beimen",
+     "Ja": "北門",
+     "Ko": "베이먼"
+    },
+    "ToStationID": "G12",
+    "ToStationName": {
+     "Zh_tw": "西門",
+     "En": "Ximen",
+     "Ja": "西門",
+     "Ko": "시먼"
+    },
+    "RunTime": 86,
+    "StopTime": 28
+   },
+   {
+    "Sequence": 8,
+    "FromStationID": "G12",
+    "FromStationName": {
+     "Zh_tw": "西門",
+     "En": "Ximen",
+     "Ja": "西門",
+     "Ko": "시먼"
+    },
+    "ToStationID": "G11",
+    "ToStationName": {
+     "Zh_tw": "小南門",
+     "En": "Xiaonanmen",
+     "Ja": "小南門",
+     "Ko": "샤오난먼"
+    },
+    "RunTime": 83,
+    "StopTime": 34
+   },
+   {
+    "Sequence": 9,
+    "FromStationID": "G11",
+    "FromStationName": {
+     "Zh_tw": "小南門",
+     "En": "Xiaonanmen",
+     "Ja": "小南門",
+     "Ko": "샤오난먼"
+    },
+    "ToStationID": "G10",
+    "ToStationName": {
+     "Zh_tw": "中正紀念堂",
+     "En": "Chiang Kai-Shek Memorial Hall",
+     "Ja": "中正紀念堂",
+     "Ko": "중정 기념당"
+    },
+    "RunTime": 76,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 10,
+    "FromStationID": "G10",
+    "FromStationName": {
+     "Zh_tw": "中正紀念堂",
+     "En": "Chiang Kai-Shek Memorial Hall",
+     "Ja": "中正紀念堂",
+     "Ko": "중정 기념당"
+    },
+    "ToStationID": "G09",
+    "ToStationName": {
+     "Zh_tw": "古亭",
+     "En": "Guting",
+     "Ja": "古亭",
+     "Ko": "구팅"
+    },
+    "RunTime": 87,
+    "StopTime": 38
+   },
+   {
+    "Sequence": 11,
+    "FromStationID": "G09",
+    "FromStationName": {
+     "Zh_tw": "古亭",
+     "En": "Guting",
+     "Ja": "古亭",
+     "Ko": "구팅"
+    },
+    "ToStationID": "G08",
+    "ToStationName": {
+     "Zh_tw": "台電大樓",
+     "En": "Taipower Building",
+     "Ja": "台湾電力ビル",
+     "Ko": "대만 전력공사 빌딩"
+    },
+    "RunTime": 85,
+    "StopTime": 33
+   },
+   {
+    "Sequence": 12,
+    "FromStationID": "G08",
+    "FromStationName": {
+     "Zh_tw": "台電大樓",
+     "En": "Taipower Building",
+     "Ja": "台湾電力ビル",
+     "Ko": "대만 전력공사 빌딩"
+    },
+    "ToStationID": "G07",
+    "ToStationName": {
+     "Zh_tw": "公館",
+     "En": "Gongguan",
+     "Ja": "公館",
+     "Ko": "궁관"
+    },
+    "RunTime": 79,
+    "StopTime": 30
+   },
+   {
+    "Sequence": 13,
+    "FromStationID": "G07",
+    "FromStationName": {
+     "Zh_tw": "公館",
+     "En": "Gongguan",
+     "Ja": "公館",
+     "Ko": "궁관"
+    },
+    "ToStationID": "G06",
+    "ToStationName": {
+     "Zh_tw": "萬隆",
+     "En": "Wanlong",
+     "Ja": "万隆",
+     "Ko": "완룽"
+    },
+    "RunTime": 122,
+    "StopTime": 29
+   },
+   {
+    "Sequence": 14,
+    "FromStationID": "G06",
+    "FromStationName": {
+     "Zh_tw": "萬隆",
+     "En": "Wanlong",
+     "Ja": "万隆",
+     "Ko": "완룽"
+    },
+    "ToStationID": "G05",
+    "ToStationName": {
+     "Zh_tw": "景美",
+     "En": "Jingmei",
+     "Ja": "景美",
+     "Ko": "징메이"
+    },
+    "RunTime": 89,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 15,
+    "FromStationID": "G05",
+    "FromStationName": {
+     "Zh_tw": "景美",
+     "En": "Jingmei",
+     "Ja": "景美",
+     "Ko": "징메이"
+    },
+    "ToStationID": "G04",
+    "ToStationName": {
+     "Zh_tw": "大坪林",
+     "En": "Dapinglin",
+     "Ja": "大坪林",
+     "Ko": "다핑린"
+    },
+    "RunTime": 92,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 16,
+    "FromStationID": "G04",
+    "FromStationName": {
+     "Zh_tw": "大坪林",
+     "En": "Dapinglin",
+     "Ja": "大坪林",
+     "Ko": "다핑린"
+    },
+    "ToStationID": "G03",
+    "ToStationName": {
+     "Zh_tw": "七張",
+     "En": "Qizhang",
+     "Ja": "七張",
+     "Ko": "치장"
+    },
+    "RunTime": 78,
+    "StopTime": 27
+   },
+   {
+    "Sequence": 17,
+    "FromStationID": "G03",
+    "FromStationName": {
+     "Zh_tw": "七張",
+     "En": "Qizhang",
+     "Ja": "七張",
+     "Ko": "치장"
+    },
+    "ToStationID": "G02",
+    "ToStationName": {
+     "Zh_tw": "新店區公所",
+     "En": "Xindian District Office",
+     "Ja": "新店区役所",
+     "Ko": "신뎬 구청"
+    },
+    "RunTime": 81,
+    "StopTime": 24
+   },
+   {
+    "Sequence": 18,
+    "FromStationID": "G02",
+    "FromStationName": {
+     "Zh_tw": "新店區公所",
+     "En": "Xindian District Office",
+     "Ja": "新店区役所",
+     "Ko": "신뎬 구청"
+    },
+    "ToStationID": "G01",
+    "ToStationName": {
+     "Zh_tw": "新店",
+     "En": "Xindian",
+     "Ja": "新店",
+     "Ko": "신뎬"
+    },
+    "RunTime": 111,
+    "StopTime": 25
+   }
+  ],
+  "SrcUpdateTime": "2020-01-31T14:00:00+08:00",
+  "UpdateTime": "2020-05-20T12:00:00+08:00",
+  "VersionID": 2
+ }
+]

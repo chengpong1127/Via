@@ -14,6 +14,7 @@ pub mod bus_headways;
 pub mod bus_routes;
 pub mod fetch;
 pub mod gtfs;
+pub mod metro_timing;
 pub mod static_transfers;
 pub mod via_static;
 pub use gtfs::{GtfsBuildDiagnostics, GtfsModeCoverage};
@@ -26,6 +27,7 @@ pub struct BuildDiagnostics {
     pub bike_access: Option<bike_access::BikeAccessDiagnostics>,
     pub bus_parent_routes: usize,
     pub bus_estimate_headways: usize,
+    pub metro_timing: metro_timing::MetroTimingDiagnostics,
 }
 
 #[derive(Clone, Debug)]
@@ -80,6 +82,7 @@ pub async fn build_from_fetch_snapshot(
         &snapshot.bus_schedules,
         &snapshot.manifest.fetched_at,
     );
+    let metro_timing = metro_timing::attach_metro_timing(&mut network, &snapshot.metro_timing);
     network.same_stop_transfer_seconds = same_stop_transfer_seconds;
     network.scale_bus_segment_estimates(bus_derived_segment_scale_percent);
     let static_transfers = static_transfers::enrich_network_with_static_transfers(
@@ -111,6 +114,7 @@ pub async fn build_from_fetch_snapshot(
             bike_access,
             bus_parent_routes,
             bus_estimate_headways,
+            metro_timing,
         },
     })
 }

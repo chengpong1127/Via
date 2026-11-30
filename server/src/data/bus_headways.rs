@@ -319,7 +319,7 @@ pub fn pattern_headways(
     (headways, diagnostics)
 }
 
-fn clock_minutes(value: &str) -> Option<u32> {
+pub(crate) fn clock_minutes(value: &str) -> Option<u32> {
     let (hours, minutes) = value.trim().split_once(':')?;
     let hours = hours.parse::<u32>().ok()?;
     let minutes = minutes.get(..2).unwrap_or(minutes).parse::<u32>().ok()?;
